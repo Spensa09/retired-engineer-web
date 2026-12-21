@@ -415,3 +415,11 @@ ol.steps a,ol.steps button{font-size:13px;color:var(--blue);border-bottom:1px so
 @media(max-width:760px){
  .detail-facts{grid-template-columns:1fr}
 }
+
+/* Discipline reading lists */
+.reading-list { margin: 24px 0; }
+.reading-list h3 { margin-top: 20px; }
+.reading-list li { margin: 7px 0; }
+.reading-list li small { display: block; }
+#discipline-search { display: block; max-width: 380px; margin-top: 6px; }
+#language-toggle { white-space: nowrap; }

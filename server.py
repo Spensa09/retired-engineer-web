@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.api('GET',path)
         if path == '/download/spankindle.zip':
             return self.send_app_package()
-        files = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/favicon.svg':'favicon.svg'}
+        files = {'/':'index.html','/app.js':'app.js','/engineering-catalog.js':'engineering-catalog.js','/style.css':'style.css','/favicon.svg':'favicon.svg'}
         if path not in files: return self.respond({'error':'页面不存在。'},404)
         filename = ROOT / files[path]
         body = filename.read_bytes()
