@@ -423,3 +423,21 @@ ol.steps a,ol.steps button{font-size:13px;color:var(--blue);border-bottom:1px so
 .reading-list li small { display: block; }
 #discipline-search { display: block; max-width: 380px; margin-top: 6px; }
 #language-toggle { white-space: nowrap; }
+.discipline-group { margin: 32px 0; }
+.discipline-group h2 { margin-bottom: 16px; font-size: 24px; }
+.discipline-group .specialty-card { display: flex; flex-direction: column; gap: 10px; padding: 22px; }
+.discipline-group .specialty-card p { min-height: 0; margin: 0; }
+.discipline-group .text-link { margin-top: auto; }
+.featured-fields .specialty-card { border-top: 4px solid var(--blue); background: #f6faff; }
+.featured-fields h3 { font-size: 23px; }
+.quality-section { margin-top: 24px; overflow-wrap: anywhere; }
+.detail-grid .quality-section { margin-top: 0; }
+.quality-section h2 { font-size: 23px; }
+.quality-section dt { font-weight: 650; margin-top: 16px; }
+.quality-section dd { margin: 4px 0 0; color: var(--muted); }
+.quality-comparison { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 12px; margin-top: 20px; font-size: 15px; }
+.quality-comparison span { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 560px) {
+  .quality-comparison { gap: 8px; font-size: 13px; }
+  .quality-section { padding: 18px; }
+}

@@ -171,19 +171,42 @@ function readingList(sources) {
       <h4>${t('英文读物与教材','English-language books')}</h4><ul>${renderBooks(item.books)}</ul>
       ${item.chineseBooks.length ? `<h4>${t('中文读物与教材','Chinese-language books')}</h4><ul lang="zh-CN">${renderBooks(item.chineseBooks)}</ul>` : ''}
     </div>`).join('')}
-    <p class="hint">${t('书目来自随附的《工程专业科普指南》。查找中译本时，请以出版社或馆藏目录为准。','Titles come from the supplied engineering disciplines guide. Check a publisher or library catalogue for available editions.')}</p>
+    <p class="hint">${t('查找中译本时，请以出版社或馆藏目录为准。','Check a publisher or library catalogue for available editions.')}</p>
   </section>`;
 }
 function renderBooks(books) {
   return books.map(([title, author, note]) => `<li><strong>${esc(title)}</strong> · ${esc(author)}${language === 'zh' && note ? `<small>${esc(note)}</small>` : ''}</li>`).join('');
 }
+function qualitySections(item) {
+  const section = (title, rows) => `<section class="card quality-section"><h2>${title}</h2>
+    <dl>${rows.map(([name, description]) => `<dt>${name}</dt><dd>${esc(description)}</dd>`).join('')}</dl></section>`;
+  const link = ([name, url], label) => `<a class="text-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label || name)} ↗</a>`;
+  const bilingual = rows => rows.map(([zh, detail, en, detailEn]) => [esc(t(zh,en)), t(detail,detailEn)]);
+  const courses = item.courses.map(([en, zh, detail, detailEn]) => [esc(t(zh,en)), t(detail,detailEn)]);
+  const careers = item.career.map(([en, zh, detail, detailEn]) => [esc(t(zh,en)), t(detail,detailEn)]);
+  const programs = item.schools.map(([school, program, level, levelEn, schoolEn, programEn]) =>
+    [link(program, t(school, schoolEn || school)), t(program[0], programEn || program[0]) + ' · ' + t(level,levelEn)]);
+  const websites = item.websites.map(([site, detail, detailEn, labelEn]) => [link(site, t(site[0],labelEn)), t(detail,detailEn)]);
+  return `<div class="detail-grid">
+    ${section(t('研究方向','Specializations'), bilingual(item.topics))}
+    ${section(t('大学专业与学位','University programs'), programs)}
+    ${section(t('核心课程','Core courses'), courses)}
+    ${section(t('就业方向','Career paths'), careers)}
+    ${section(t('工程案例','Engineering examples'), bilingual(item.examples))}
+    ${section(t('推荐网站','Resources'), websites)}
+    </div><section class="card quality-section"><h2>${t('与工业工程的区别','Comparison with industrial engineering')}</h2>
+    <div class="quality-comparison">
+      <strong>${t('对比','Aspect')}</strong><strong>${t('工业工程','Industrial engineering')}</strong><strong>${esc(engineeringName(item.name))}</strong>
+      ${item.comparison.map(row => (language === 'zh' ? row.slice(0,3) : row.slice(3)).map(cell => `<span>${esc(cell)}</span>`).join('')).join('')}
+    </div></section>`;
+}
 function renderCatalogDetail(item, sources) {
   const matches = engineers.filter(engineer => engineer.specialty === item.name);
   app.innerHTML = `<div class="page"><a class="back" href="#explore">${t('← 返回工程专业','← Back to engineering disciplines')}</a>
     <div class="page-intro"><div class="eyebrow">ENGINEERING DISCIPLINES</div><h1>${esc(engineeringName(item.name))}</h1>
-    ${language === 'zh' ? `<p>${esc(item.intro)}</p>` : ''}</div>
-    <section class="card"><h2>${t('典型课程','Typical courses')}</h2>
-      <ul>${sources.flatMap(source => source.courses).map(([en, zh]) => `<li>${esc(t(zh || en,en))}</li>`).join('')}</ul></section>
+    ${language === 'zh' || item.introEn ? `<p>${esc(t(item.intro,item.introEn))}</p>` : ''}</div>
+    ${item.career ? qualitySections(item) : `<section class="card"><h2>${t('典型课程','Typical courses')}</h2>
+      <ul>${sources.flatMap(source => source.courses).map(([en, zh]) => `<li>${esc(t(zh || en,en))}</li>`).join('')}</ul></section>`}
     ${readingList(sources)}
     <div class="section-head"><h2>${t('这个方向的引路人','Mentors in this field')}</h2><a href="#engineers">${t('查看所有工程师 ↗','Browse all engineers ↗')}</a></div>
     <div class="grid">${matches.length ? matches.map(engineerCard).join('') : `<div class="empty wide">${t('暂时没有这个方向的工程师开放预约。','There are no mentors currently available in this field.')}</div>`}</div>
@@ -233,13 +256,35 @@ async function engineerDetail(id,token){const e=(await api('engineer?id='+id)).e
 function engineerEmpty(){return `<div class="empty wide"><h3>第一位引路人，会是你吗？</h3><p>目前还没有开放预约的工程师。欢迎退休工程师入驻，分享专业经验，陪伴学生完成第一个项目。</p><button class="button secondary" data-join>以工程师身份加入 ↗</button></div>`;}
 function home(){app.innerHTML=`<div class="page"><section class="hero"><div><div class="eyebrow">A NEW CHAPTER FOR EXPERIENCE</div><h1>让你的好奇心，<br>遇见<em>一生的经验。</em></h1><p>与工程师一起，把想法变成真正的工程项目。<br>从专业探索到动手实践，总有一位前辈为你引路。</p><div class="actions"><a class="button" href="#engineers">寻找我的工程师 <span>↗</span></a><a class="button secondary" href="#explore">探索工程专业</a></div><div class="hero-note"><strong>✳ 公益一对一指导</strong><span>从第一次提问，到第一个作品</span></div></div>${art()}</section><section class="journey" aria-label="开始探索"><a href="#explore"><span class="num">01</span><div><h3>发现你的兴趣</h3><p>认识专业，找到想探索的方向</p></div><span class="arrow">↗</span></a><a href="#engineers"><span class="num">02</span><div><h3>遇见你的引路人</h3><p>寻找与你的项目匹配的工程师</p></div><span class="arrow">↗</span></a><a href="#workspace"><span class="num">03</span><div><h3>让想法落地</h3><p>提问、讨论，一起推进项目</p></div><span class="arrow">↗</span></a></section><div class="home-bottom"><section><div class="section-head"><div><div class="eyebrow">MEET YOUR MENTOR</div><h2>经验，正等着传递</h2><p>找到愿意陪你迈出第一步的前辈。</p></div><a class="text-link" href="#engineers">全部工程师 ↗</a></div><div class="card">${engineers.length?engineers.slice(0,3).map(e=>`<div class="engineer-mini"><div class="avatar">${esc(e.name[0])}</div><div class="mini-content"><h3>${esc(e.name)}</h3><p>${esc(e.specialty)} · ${e.years} 年经验</p><span class="badge">公益指导</span></div><a class="icon-button" href="#engineer/${e.id}" aria-label="查看${esc(e.name)}的详情">↗</a></div>`).join(''):engineerEmpty()}</div></section><section><div class="section-head"><div><div class="eyebrow">A LITTLE INSPIRATION</div><h2>从一个问题开始</h2><p>工程的世界，比你想象的更近。</p></div></div><div class="feature-card"><div class="eyebrow">土木工程 · 项目灵感</div><h3>一张纸，能撑起<br>多大的重量？</h3><p>试着改变桥梁的结构，发现隐藏在日常里的工程智慧。</p><a class="text-link" href="#specialty/3">探索纸桥实验 ↗</a><svg viewBox="0 0 200 190" aria-hidden="true"><g stroke="#2f6fbf" fill="none" stroke-width="2"><path d="M10 160h190M20 155v-65h160v65M20 90l40 45 40-45 40 45 40-45M20 135h160M60 135V90M100 90v45M140 135V90M20 90l40-40 40 40 40-40 40 40M60 50h80M60 50v40M140 50v40"/></g></svg></div></section></div><section class="download-band"><div><div class="eyebrow">ANDROID APP</div><h2>把工程火种装进手机</h2><p>下载安卓安装包，随时打开同一套探索与咨询页面。</p></div><div class="actions"><a class="button orange" href="/download/spankindle.zip" download>下载安卓 App <span>↓</span></a><p class="hint">下载后解压，安装其中的安卓安装包；首次安装需允许「安装未知来源应用」。</p></div></section></div>`;}
 function engineerList(){const visible=engineers.filter(e=>(selectedSpecialty==='全部'||e.specialty===selectedSpecialty)&&`${e.name} ${e.bio} ${e.specialty} ${e.topics} ${e.problems}`.toLowerCase().includes(searchTerm.toLowerCase()));app.innerHTML=`<div class="page"><div class="page-intro"><div class="eyebrow">FIND YOUR MENTOR</div><h1>找一位前辈，一起把想法做出来。</h1><p>按工程方向寻找指导者，告诉他们你的项目和正在遇到的问题。</p></div><div class="toolbar"><label class="sr-only" for="engineer-search">搜索工程师</label><input class="search" id="engineer-search" value="${esc(searchTerm)}" placeholder="搜索姓名、专业或项目关键词"><button class="button secondary" id="engineer-search-button">搜索</button><button class="button" data-join>我是工程师，加入工坊 ↗</button></div><div class="chips">${['全部',...specialties.map(s=>s.name)].map(s=>`<button class="chip ${s===selectedSpecialty?'active':''}" data-filter="${s}">${s}</button>`).join('')}</div><p class="inline-note">${visible.length} 位工程师开放预约 · 资料由本人填写，平台尚未进行资质认证</p><div class="grid">${visible.length?visible.map(engineerCard).join(''):engineers.length?'<div class="empty wide">没有找到匹配的工程师，请尝试其他专业或关键词。</div>':engineerEmpty()}</div></div>`;}
+// Editorial order based on 2026 Chinese undergraduate search interest and hiring trends.
+// Related degree names are mapped to the closest field. Keep the original IDs for links.
+const featuredFields = [
+  '电气工程', '人工智能工程', '电子工程', '计算机工程', '通信工程', '机械工程',
+  '自动化与控制工程', '机器人工程', '半导体工程',
+];
+const commonFields = [
+  '电气与电子工程', '机器人与机电一体化', '制造工程', '材料科学与工程', '能源工程', '光电工程',
+  '汽车工程', '软件工程', '数据工程', '机电一体化', '航空航天工程', '电力工程',
+  '网络安全工程', '食品工程', '化学工程', '设计工程', '生物医学工程', '质量管理工程',
+];
+const otherFields = [
+  '工业与系统工程', '工业工程', '工程管理', '土木工程', '环境工程', '航空工程',
+  '航天工程', '船舶工程', '交通工程', '建筑工程', '生物工程', '系统工程',
+  '运筹与优化', '结构工程', '水利工程', '农业工程', '采矿工程', '核工程',
+  '高分子工程', '纳米工程', '海洋工程', '工程物理', '施工工程', '冶金工程',
+  '石油工程', '岩土工程', '人因工程', '声学工程', '海岸工程', '赛车工程',
+];
 function explore(){
   app.innerHTML = `<div class="page"><div class="page-intro"><div class="eyebrow">EXPLORE ENGINEERING</div>
     <h1>${t('探索工程专业','Explore engineering disciplines')}</h1>
-    <p>${t('按专业或细分方向查找课程与推荐书单。','Find typical courses and reading lists by discipline or specialization.')}</p>
+    <p>${t('按中国高校报考关注度和行业招聘需求综合排序。部分细分方向参考相关本科专业，顺序仅供选专业时参考。','Suggested order based on undergraduate search interest and hiring demand in China. Related degree programs inform the placement of specializations.')}</p>
+    <p class="hint">
+      <a class="text-link" href="https://www.yicai.com/news/103253864.html" target="_blank" rel="noopener noreferrer">${t('2026 年本科专业搜索热度','2026 undergraduate search trends')} ↗</a>
+      · <a class="text-link" href="https://www.dzwww.com/news/yw/202606/t20260630_17885146.htm" target="_blank" rel="noopener noreferrer">${t('2026 年应届生招聘趋势','2026 graduate hiring trends')} ↗</a>
+    </p>
     <label for="discipline-search">${t('搜索专业','Search disciplines')}</label>
     <input id="discipline-search" type="search" placeholder="${t('例如：机器人、土木','e.g. robotics, civil')}">
-  </div><div class="grid" id="discipline-results"></div>
+  </div><div id="discipline-results"></div>
   <p class="hint">${t('细分方向不一定独立招生，课程设置以各高校目录为准。','Some specializations are offered within a broader degree. Check university catalogues for course details.')}</p></div>`;
   const search = app.querySelector('#discipline-search');
   const results = app.querySelector('#discipline-results');
@@ -248,15 +293,27 @@ function explore(){
     const sources = catalogSources(item);
     const summary = t(item.desc || item.intro, sources[0].courses.slice(0,3).map(([en]) => en).join(' · '));
     return {
+      name: item.name,
       query: [item.name, name, item.en, ...sources.map(source => source.en)].join(' ').toLowerCase(),
       html: `<a class="card specialty-card" href="#specialty/${index}">
         <h3>${esc(name)}</h3><p>${esc(summary)}</p>
         <span class="text-link">${t('查看专业与书单 ↗','Explore courses and books ↗')}</span></a>`,
     };
   });
+  const groups = [
+    [t('热门工程方向','Popular engineering fields'), featuredFields],
+    [t('关注度较高的方向','Other fields attracting interest'), commonFields],
+    [t('更多工程方向','More engineering fields'), otherFields],
+  ];
+  const byName = new Map(cards.map(card => [card.name, card]));
   const render = () => {
     const query = search.value.trim().toLowerCase();
-    results.innerHTML = cards.filter(card => card.query.includes(query)).map(card => card.html).join('')
+    results.innerHTML = groups.map(([title, names], index) => {
+      const matches = names.map(name => byName.get(name)).filter(card => card && card.query.includes(query));
+      if (!matches.length) return '';
+      return `<section class="discipline-group"><h2>${title}</h2>
+        <div class="grid ${index === 0 ? 'featured-fields' : ''}">${matches.map(card => card.html).join('')}</div></section>`;
+    }).join('')
       || `<p class="empty wide">${t('没有找到相关专业。','No disciplines match your search.')}</p>`;
   };
   search.addEventListener('input', render);
